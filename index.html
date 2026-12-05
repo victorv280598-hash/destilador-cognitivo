@@ -1,1 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Núcleo Cognitivo · Destilador Maestro RTCFR</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg-base: #0d1117;
+      --bg-panel: #161b22;
+      --bg-card: #1f242c;
+      --border: #30363d;
+      --text-main: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #3182ce;
+      --rol: #a371f7;
+      --tarea: #3fb950;
+      --contexto: #58a6ff;
+      --formato: #d29922;
+      --restricciones: #f85149;
+      --simbolo: #79c0ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.1rem; }
+    .brand span.glyph { color: var(--accent); font-family: monospace; font-size: 1.3rem; }
+    .api-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    input[type="password"], input[type="text"], select {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    button {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover { border-color: var(--text-muted); }
+    button.primary { background: var(--accent); color: #0d1117; border: none; }
+    button.primary:hover { background: var(--accent-hover); color: #fff; }
+    button.success { background: var(--tarea); color: #0d1117; border: none; }
+
+    /* Layout Principal */
+    .workspace {
+      display: grid;
+      grid-template-columns: 240px 1fr 1.2fr;
+      flex: 1;
+      height: calc(100vh - 60px);
+    }
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; height: auto; }
+    }
+
+    /* Sidebar Historial */
+    aside {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      overflow-y: auto;
+    }
+    .aside-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
+    .history-list { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+    .history-item {
+      padding: 0.5rem;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-item:hover { border-color: var(--accent); }
+
+    /* Panel Izquierdo: Entrada y Reflexión */
+    .panel-input {
+      padding: 1.2rem;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+    }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .symbol-strip {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      background: var(--bg-panel);
+      padding: 0.4rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .sym-btn {
+      font-family: monospace;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.9rem;
+      background: var(--bg-base);
+      color: var(--simbolo);
+    }
+    textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 200px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.9rem;
+      border-radius: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+
+    /* Módulo Reflexivo SARA-I */
+    .reflex-box {
+      background: rgba(88, 166, 255, 0.08);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 1rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .reflex-box.active { display: flex; }
+    .reflex-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+    .slot-question { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; }
+
+    /* Panel Derecho: Composición Visual LLM */
+    .panel-output {
+      padding: 1.2rem;
+      background: var(--bg-base);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .metrics-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; font-family: monospace; }
+    .badge.high { background: rgba(63, 185, 80, 0.2); color: var(--tarea); }
+    .badge.warn { background: rgba(210, 153, 34, 0.2); color: var(--formato); }
+
+    /* Tarjetas Visuales RTCFR */
+    .rtcfr-grid { display: flex; flex-direction: column; gap: 0.8rem; }
+    .v-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 6px;
+      padding: 0.8rem 1rem;
+    }
+    .v-card.rol { border-left-color: var(--rol); }
+    .v-card.tarea { border-left-color: var(--tarea); }
+    .v-card.contexto { border-left-color: var(--contexto); }
+    .v-card.formato { border-left-color: var(--formato); }
+    .v-card.restricciones { border-left-color: var(--restricciones); }
+    .v-card.logica { border-left-color: var(--simbolo); background: #111822; }
+
+    .v-card-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .rol .v-card-title { color: var(--rol); }
+    .tarea .v-card-title { color: var(--tarea); }
+    .contexto .v-card-title { color: var(--contexto); }
+    .formato .v-card-title { color: var(--formato); }
+    .restricciones .v-card-title { color: var(--restricciones); }
+    .logica .v-card-title { color: var(--simbolo); }
+
+    .v-card-body { font-size: 0.9rem; white-space: pre-wrap; color: var(--text-main); }
+
+    /* Diagrama Visual */
+    .diagram-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .export-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="glyph">⊢ ◈ ⇒</span>
+    <span>Núcleo Cognitivo · Destilador Visual</span>
+  </div>
+  <div class="api-bar">
+    <input type="password" id="apiKeyInput" placeholder="API Key Gemini (Opcional - Modo IA)" title="Se guarda solo en tu navegador">
+    <button onclick="saveApiKey()">Guardar Clave</button>
+    <span id="modeIndicator" class="badge warn">Modo Offline (Simbólico)</span>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- Bóveda Local -->
+  <aside>
+    <div class="aside-title">Bóveda Local (Sesiones)</div>
+    <button onclick="newSession()" style="width:100%">+ Nueva Destilación</button>
+    <div class="history-list" id="historyList"></div>
+    <button onclick="exportAllJSON()" style="font-size:0.75rem">Exportar Estado JSON v1</button>
+  </aside>
+
+  <!-- Panel Izquierdo: Entrada y Reflexividad -->
+  <section class="panel-input">
+    <div class="toolbar">
+      <div class="aside-title">1 · Entrada Cruda / .MD / Prompt</div>
+      <div>
+        <input type="file" id="fileInput" accept=".md,.txt,.json" style="display:none" onchange="loadFile(event)">
+        <button onclick="document.getElementById('fileInput').click()">📂 Cargar .md</button>
+        <button onclick="clearInput()">Limpiar</button>
+      </div>
+    </div>
+
+    <div class="symbol-strip" title="Toca para insertar símbolo lógico en el cursor">
+      <button class="sym-btn" onclick="insertSym('⊢ ')">⊢</button>
+      <button class="sym-btn" onclick="insertSym('⊨ ')">⊨</button>
+      <button class="sym-btn" onclick="insertSym('□ ')">□</button>
+      <button class="sym-btn" onclick="insertSym('◇ ')">◇</button>
+      <button class="sym-btn" onclick="insertSym('⇒ ')">⇒</button>
+      <button class="sym-btn" onclick="insertSym('∧ ')">∧</button>
+      <button class="sym-btn" onclick="insertSym('¬ ')">¬</button>
+      <button class="sym-btn" onclick="insertSym('{{slot}}')">⟦slot⟧</button>
+    </div>
+
+    <textarea id="rawInput" placeholder="Pega aquí tu archivo .md, una prompt maestra desordenada o escribe una idea cruda tal como la piensas..."></textarea>
+
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <button class="primary" style="flex:1" onclick="runDistillation(false)">⚡ Destilar a Estructura Visual</button>
+      <button style="flex:1" onclick="analyzeGaps()">🧠 Reflexionar (Detectar Huecos)</button>
+    </div>
+
+    <!-- Caja Reflexiva SARA-I -->
+    <div class="reflex-box" id="reflexBox">
 
